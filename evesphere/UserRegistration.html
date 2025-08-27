@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="css/Login.css">
+    <link rel="stylesheet" type="text/css" href="css/UserRegistration.css">
+
+    <title>User's Sign Up</title>
+</head>
+<body>
+  
+    <img src="Images/E3.jpg" id="centre" style="width: 78%;height: 745px;margin-right: -916px;">
+    <div class="wrapper">
+         <div class="form-wrapper sign-in">
+             <form id="registrationForm">
+                <h2>Sign Up</h2>
+                <div id="errorMessage" style="color: red; margin-bottom: 10px; display: none;"></div>
+                <div class="input-group">
+                    <input type="text" id="name" required>
+                    <label for="">First Name and Last Name </label>
+                </div>
+                <div class="input-group">
+                    <input type="email" id="email" required>
+                    <label for="">Email </label>
+                </div>
+                 <div class="input-group">
+                     <input type="password" id="password" required>
+                     <label for="">Password</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="confirmPassword" required>
+                    <label for="">Confirm Password </label>
+               </div>
+               <div class="input-group">
+                <input type="number" id="phone" required>
+                <label for="">Phone No </label>
+            </div>
+
+                <div class="remember">
+                    <label><h5>By clicking 'signup' I accept the Term of Use of EMS</h5></label>
+                </div>
+                
+                <button type="submit">Sign Up</button>
+                <div class="signup-link">
+                    <p>Already have an account <a href="UserLogin.html" class="signupbtn-ilink">sign In</a></p>
+                </div>
+            </form>
+        
+        </div>
+        
+     </div>
+     
+</body>
+
+<script>
+document.getElementById('registrationForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const name = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const phone = document.getElementById('phone').value;
+    const errorMessage = document.getElementById('errorMessage');
+
+    // Clear previous error messages
+    errorMessage.style.display = 'none';
+    errorMessage.textContent = '';
+
+    if (password !== confirmPassword) {
+        errorMessage.textContent = 'Passwords do not match';
+        errorMessage.style.display = 'block';
+        return;
+    }
+
+    try {
+        const response = await fetch('http://localhost:1972/api/users/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name, email, password, phone })
+        });
+
+        const data = await response.json();
+        
+        if (response.ok) {
+            alert('Registration successful!');
+            window.location.href = 'UserLogin.html';
+        } else {
+            errorMessage.textContent = data.message || 'Registration failed';
+            if (data.missingFields) {
+                errorMessage.textContent += '\nMissing fields: ' + 
+                    Object.entries(data.missingFields)
+                        .filter(([_, missing]) => missing)
+                        .map(([field]) => field)
+                        .join(', ');
+            }
+            errorMessage.style.display = 'block';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        errorMessage.textContent = 'An error occurred during registration. Please try again.';
+        errorMessage.style.display = 'block';
+    }
+});
+</script>
+</html>
